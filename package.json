@@ -16,5 +16,8 @@
   "bugs": {
     "url": "https://github.com/Henzel-Podratchyan-TechX/final-task-tmdb/issues"
   },
-  "homepage": "https://github.com/Henzel-Podratchyan-TechX/final-task-tmdb#readme"
+  "homepage": "https://github.com/Henzel-Podratchyan-TechX/final-task-tmdb#readme",
+  "dependencies": {
+    "dotenv": "^17.2.1"
+  }
 }
