@@ -1,3 +1,5 @@
+import API_KEY from "../.env/keys.js";
+
 // API Configuration
 const BASE_URL = 'https://api.themoviedb.org/3';
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
@@ -6,7 +8,7 @@ const options = {
     method: 'GET',
     headers: {
         accept: 'application/json',
-        Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0NGIzZjUxNjUwYmQ5ODNiZmIxOGE2YTliMmMxNThhZSIsIm5iZiI6MTc1NjE5MjM5OS43MzcsInN1YiI6IjY4YWQ1ZThmNTQ0YjVjYjZkZjZjZWZmMCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.tK5p6ibOgcqFzPhuInMObZRSZDSzxENn-fstQqPddj8'
+        Authorization: `Bearer ${API_KEY}`
     }
 };
 
@@ -68,7 +70,7 @@ function setupLoadMoreButton() {
             infiniteScrollEnabled = true;
             loadMoreContainer.classList.add('hidden');
             setupInfiniteScroll();
-            
+
             // Load next page
             if (isSearching) {
                 if (filtersApplied) {
@@ -94,10 +96,10 @@ function setupSortSection() {
     const sortHeader = document.querySelector('.filter-section .filter-header');
     const sortContent = document.querySelector('.filter-section .filter-content');
     const arrow = sortHeader.querySelector('.arrow');
-    
+
     sortHeader.addEventListener('click', () => {
         const isExpanded = sortContent.classList.contains('expanded');
-        
+
         if (isExpanded) {
             sortContent.classList.remove('expanded');
             arrow.classList.remove('rotated');
@@ -113,10 +115,10 @@ function setupFiltersSection() {
     const filtersHeader = document.querySelectorAll('.filter-section .filter-header')[1];
     const filtersContent = document.querySelectorAll('.filter-section .filter-content')[1];
     const arrow = filtersHeader.querySelector('.arrow');
-    
+
     filtersHeader.addEventListener('click', () => {
         const isExpanded = filtersContent.classList.contains('expanded');
-        
+
         if (isExpanded) {
             filtersContent.classList.remove('expanded');
             arrow.classList.remove('rotated');
@@ -143,18 +145,18 @@ async function loadGenres() {
 function displayGenres() {
     const genreTags = document.getElementById('genreTags');
     genreTags.innerHTML = '';
-    
+
     genres.forEach(genre => {
         const tag = document.createElement('div');
         tag.className = 'genre-tag';
         tag.textContent = genre.name;
         tag.dataset.id = genre.id;
-        
+
         tag.addEventListener('click', () => {
             tag.classList.toggle('selected');
             updateFilters();
         });
-        
+
         genreTags.appendChild(tag);
     });
 }
@@ -165,25 +167,25 @@ function setupFilterListeners() {
     document.querySelectorAll('input[name="showMe"]').forEach(radio => {
         radio.addEventListener('change', updateFilters);
     });
-    
+
     // Checkboxes
     document.getElementById('searchAllReleases').addEventListener('change', updateFilters);
-    
+
     // Date inputs
     document.getElementById('dateFrom').addEventListener('change', updateFilters);
     document.getElementById('dateTo').addEventListener('change', updateFilters);
-    
+
     // Select dropdowns
     document.getElementById('language').addEventListener('change', updateFilters);
-    
+
     // Sliders
     document.getElementById('userScoreSlider').addEventListener('input', updateFilters);
     document.getElementById('minVotesSlider').addEventListener('input', updateFilters);
     document.getElementById('runtimeSlider').addEventListener('input', updateFilters);
-    
+
     // Keywords
     document.getElementById('keywordInput').addEventListener('input', debounce(updateFilters, 500));
-    
+
     // Search button
     document.getElementById('searchBtn').addEventListener('click', applyFilters);
 }
@@ -200,23 +202,23 @@ function updateFilters() {
     const runtime = document.getElementById('runtimeSlider').value;
     const keywords = document.getElementById('keywordInput').value;
     const selectedGenres = Array.from(document.querySelectorAll('.genre-tag.selected')).map(tag => tag.dataset.id);
-    
+
     // Check if any filters are applied
-    filtersApplied = showMe !== 'everything' || 
-                    searchAllReleases || 
-                    dateFrom || 
-                    dateTo || 
-                    language || 
-                    userScore > 0 || 
-                    minVotes > 0 || 
-                    runtime > 0 || 
-                    keywords.trim() || 
-                    selectedGenres.length > 0;
-    
+    filtersApplied = showMe !== 'everything' ||
+        searchAllReleases ||
+        dateFrom ||
+        dateTo ||
+        language ||
+        userScore > 0 ||
+        minVotes > 0 ||
+        runtime > 0 ||
+        keywords.trim() ||
+        selectedGenres.length > 0;
+
     // Enable/disable search button
     const searchBtn = document.getElementById('searchBtn');
     searchBtn.disabled = !filtersApplied;
-    
+
     // Store current filters
     currentFilters = {
         showMe,
@@ -235,12 +237,12 @@ function updateFilters() {
 // Apply filters and search
 function applyFilters() {
     if (!filtersApplied) return;
-    
+
     currentPage = 1;
     infiniteScrollEnabled = false;
     loadMoreContainer.classList.remove('hidden');
     isSearching = true;
-    
+
     loadFilteredMovies().then(r => {
         console.log(r);
     });
@@ -249,18 +251,18 @@ function applyFilters() {
 // Load movies with filters applied
 async function loadFilteredMovies(page = 1, append = false) {
     if (isLoading) return;
-    
+
     isLoading = true;
     loading.style.display = 'block';
-    
+
     if (page > 1) {
         loadMoreBtn.disabled = true;
         loadMoreBtn.textContent = 'Loading...';
     }
-    
+
     try {
         let url = `${BASE_URL}/discover/movie?language=en-US&page=${page}&sort_by=${currentSortBy}`;
-        
+
         // Apply filters to URL
         if (currentFilters.dateFrom) {
             url += `&primary_release_date.gte=${currentFilters.dateFrom}`;
@@ -283,34 +285,34 @@ async function loadFilteredMovies(page = 1, append = false) {
         if (currentFilters.genres.length > 0) {
             url += `&with_genres=${currentFilters.genres.join(',')}`;
         }
-        
+
         const response = await fetch(url, options);
-        
+
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        
+
         const data = await response.json();
-        
+
         if (page === 1 && !append) {
             moviesGrid.innerHTML = '';
         }
-        
+
         if (data.results.length === 0) {
             showError('No movies found matching your filters');
         } else {
             displayMovies(data.results);
         }
-        
+
         currentPage = page;
-        
+
     } catch (error) {
         console.error('Error fetching filtered movies:', error);
         showError('Failed to load movies. Please try again later.');
     } finally {
         isLoading = false;
         loading.style.display = 'none';
-        
+
         if (page > 1) {
             loadMoreBtn.disabled = false;
             loadMoreBtn.textContent = 'Load More';
@@ -322,12 +324,12 @@ async function loadFilteredMovies(page = 1, append = false) {
 function setupStickySearch() {
     const searchSection = document.querySelector('.search-section');
     const sidebar = document.querySelector('.sidebar');
-    
+
     window.addEventListener('scroll', () => {
         if (!filtersApplied) return;
-        
+
         const searchSectionRect = searchSection.getBoundingClientRect();
-        
+
         if (searchSectionRect.bottom < 0) {
             searchSection.classList.add('sticky');
         } else {
@@ -348,16 +350,17 @@ function debounce(func, wait) {
         timeout = setTimeout(later, wait);
     };
 }
+
 // Setup sort dropdown functionality
 function setupSortDropdown() {
     const sortSelect = document.getElementById('sortSelect');
-    
+
     sortSelect.addEventListener('change', (e) => {
         currentSortBy = e.target.value;
         currentPage = 1;
         infiniteScrollEnabled = false;
         loadMoreContainer.classList.remove('hidden');
-        
+
         if (isSearching && filtersApplied) {
             loadFilteredMovies().then(r => { console.log(r) });
         } else if (isSearching) {
@@ -371,15 +374,15 @@ function setupSortDropdown() {
 // Load popular movies
 async function loadPopularMovies(page = 1, sortBy = currentSortBy, append = false) {
     if (isLoading) return;
-    
+
     isLoading = true;
     loading.style.display = 'block';
-    
+
     if (page > 1) {
         loadMoreBtn.disabled = true;
         loadMoreBtn.textContent = 'Loading...';
     }
-    
+
     try {
         let url;
         if (sortBy === 'popularity.desc') {
@@ -387,29 +390,29 @@ async function loadPopularMovies(page = 1, sortBy = currentSortBy, append = fals
         } else {
             url = `${BASE_URL}/discover/movie?language=en-US&page=${page}&sort_by=${sortBy}`;
         }
-        
+
         const response = await fetch(url, options);
-        
+
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        
+
         const data = await response.json();
-        
+
         if (page === 1 && !append) {
             moviesGrid.innerHTML = '';
         }
-        
+
         displayMovies(data.results);
         currentPage = page;
-        
+
     } catch (error) {
         console.error('Error fetching movies:', error);
         showError('Failed to load movies. Please try again later.');
     } finally {
         isLoading = false;
         loading.style.display = 'none';
-        
+
         if (page > 1) {
             loadMoreBtn.disabled = false;
             loadMoreBtn.textContent = 'Load More';
@@ -429,18 +432,18 @@ function displayMovies(movies) {
 function createMovieCard(movie) {
     const card = document.createElement('div');
     card.className = 'movie-card';
-    
-    const posterPath = movie.poster_path 
-        ? `${IMAGE_BASE_URL}${movie.poster_path}` 
+
+    const posterPath = movie.poster_path
+        ? `${IMAGE_BASE_URL}${movie.poster_path}`
         : 'https://via.placeholder.com/500x750/cccccc/666666?text=No+Image';
-    
+
     const rating = movie.vote_average;
     const ratingPercentage = Math.round(rating * 10);
-    
-    const releaseDate = movie.release_date 
-        ? formatDate(movie.release_date) 
+
+    const releaseDate = movie.release_date
+        ? formatDate(movie.release_date)
         : 'Unknown';
-    
+
     card.innerHTML = `
         <div class="movie-poster">
             <img src="${posterPath}" alt="${movie.title}" loading="lazy">
@@ -453,25 +456,19 @@ function createMovieCard(movie) {
             <p class="movie-date">${releaseDate}</p>
         </div>
     `;
-    
-    // Add click event for movie details (placeholder)
-    card.addEventListener('click', () => {
-        console.log('Movie clicked:', movie.title);
-        // Here you could implement navigation to movie details page
-    });
-    
+
     // Set up circular progress after card is created
     setTimeout(() => {
         const circularProgress = card.querySelector('.circular-progress');
         const progressValue = card.querySelector('.progress-value');
-        
+
         if (circularProgress && progressValue) {
             const progressDegrees = ratingPercentage * 3.6;
             const color = getProgressColor(rating);
             circularProgress.style.background = `conic-gradient(${color} ${progressDegrees}deg, #808080 0deg)`;
         }
     }, 0);
-    
+
     return card;
 }
 
@@ -485,10 +482,10 @@ function getProgressColor(rating) {
 // Format date string
 function formatDate(dateString) {
     const date = new Date(dateString);
-    const options = { 
-        year: 'numeric', 
-        month: 'short', 
-        day: '2-digit' 
+    const options = {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit'
     };
     return date.toLocaleDateString('en-US', options);
 }
@@ -498,7 +495,7 @@ function showError(message) {
     const errorDiv = document.createElement('div');
     errorDiv.className = 'error';
     errorDiv.textContent = message;
-    
+
     moviesGrid.innerHTML = '';
     moviesGrid.appendChild(errorDiv);
 }
@@ -507,9 +504,9 @@ function showError(message) {
 function setupInfiniteScroll() {
     window.addEventListener('scroll', () => {
         if (isLoading || !infiniteScrollEnabled) return;
-        
+
         const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
-        
+
         if (scrollTop + clientHeight >= scrollHeight - 1000) {
             if (!isSearching) {
                 loadPopularMovies(currentPage + 1, currentSortBy, true).then(r => {
@@ -546,30 +543,30 @@ searchBtn.addEventListener('click', () => {
 // Search movies
 async function searchMovies(query, page = 1, sortBy = currentSortBy) {
     if (isLoading) return;
-    
+
     isLoading = true;
     loading.style.display = 'block';
-    
+
     if (page > 1) {
         loadMoreBtn.disabled = true;
         loadMoreBtn.textContent = 'Loading...';
     }
-    
+
     try {
         let url = `${BASE_URL}/search/movie?query=${encodeURIComponent(query)}&language=en-US&page=${page}`;
-        
+
         const response = await fetch(url, options);
-        
+
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        
+
         const data = await response.json();
-        
+
         if (page === 1) {
             moviesGrid.innerHTML = '';
         }
-        
+
         if (data.results.length === 0) {
             showError(`No movies found for "${query}"`);
         } else {
@@ -584,16 +581,16 @@ async function searchMovies(query, page = 1, sortBy = currentSortBy) {
             }
             displayMovies(data.results);
         }
-        
+
         currentPage = page;
-        
+
     } catch (error) {
         console.error('Error searching movies:', error);
         showError('Failed to search movies. Please try again later.');
     } finally {
         isLoading = false;
         loading.style.display = 'none';
-        
+
         if (page > 1) {
             loadMoreBtn.disabled = false;
             loadMoreBtn.textContent = 'Load More';
