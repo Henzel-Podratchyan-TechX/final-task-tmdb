@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TMDB - Popular Movies</title>
+
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="styles/header-style.css">
+    <link rel="stylesheet" href="styles/main-style.css">
+    <link rel="stylesheet" href="styles/footer-style.css">
+    <link rel="stylesheet" href="styles/responsive-style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-text">TMDB</span>
+                    <div class="logo-pill"></div>
+                </div>
+                <nav class="nav">
+                    <a href="#" class="nav-link active">Movies</a>
+                    <a href="#" class="nav-link">TV Shows</a>
+                    <a href="#" class="nav-link">People</a>
+                    <a href="#" class="nav-link">More</a>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="add-btn"><img class="add-btn-img" src="assets/plus-sign.svg" alt="Add"></button>
+                <div class="language-selector">EN</div>
+                <a href="#" class="auth-link">Login</a>
+                <a href="#" class="auth-link">Join TMDB</a>
+                <button class="search-btn-header"><img class="search-btn-img" src="assets/search.svg" alt="Search"></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <div class="content-wrapper">
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <h2 class="sidebar-title">Popular Movies</h2>
+                    
+                    <div class="filter-section">
+                        <div class="filter-header">
+                            <span>Sort</span>
+                            <span class="arrow">›</span>
+                        </div>
+                        <div class="filter-content">
+                            <div class="sort-dropdown">
+                                <label for="sortSelect">Sort results by</label>
+                                <select id="sortSelect" class="sort-select">
+                                    <option value="popularity.desc">Popularity Descending</option>
+                                    <option value="popularity.asc">Popularity Ascending</option>
+                                    <option value="vote_average.desc">Rating Descending</option>
+                                    <option value="vote_average.asc">Rating Ascending</option>
+                                    <option value="release_date.desc">Release Date Descending</option>
+                                    <option value="release_date.asc">Release Date Ascending</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <div class="filter-header">
+                            <span>Filters</span>
+                            <span class="arrow">›</span>
+                        </div>
+                        <div class="filter-content">
+                            <!-- Show Me Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Show Me <span class="info-icon">ⓘ</span></h4>
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="showMe" value="everything" checked>
+                                        <span class="radio-custom"></span>
+                                        Everything
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="showMe" value="not-seen">
+                                        <span class="radio-custom"></span>
+                                        Movies I Haven't Seen
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="showMe" value="seen">
+                                        <span class="radio-custom"></span>
+                                        Movies I Have Seen
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Release Dates Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Release Dates</h4>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="searchAllReleases">
+                                        <span class="checkbox-custom"></span>
+                                        Search all releases?
+                                    </label>
+                                </div>
+                                <div class="date-inputs">
+                                    <div class="date-input-group">
+                                        <label>from</label>
+                                        <input type="date" id="dateFrom" class="date-input">
+                                    </div>
+                                    <div class="date-input-group">
+                                        <label>to</label>
+                                        <input type="date" id="dateTo" class="date-input">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Genres Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Genres</h4>
+                                <div class="genre-tags" id="genreTags">
+                                    <!-- Genres will be loaded dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Certification Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Certification</h4>
+                            </div>
+
+                            <!-- Language Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Language <span class="info-icon">ⓘ</span></h4>
+                                <select class="filter-select" id="language">
+                                    <option value="">None Selected</option>
+                                    <option value="en">English</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                    <option value="it">Italian</option>
+                                    <option value="ja">Japanese</option>
+                                    <option value="ko">Korean</option>
+                                    <option value="zh">Chinese</option>
+                                </select>
+                            </div>
+
+                            <!-- User Score Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">User Score</h4>
+                                <div class="slider-container">
+                                    <input type="range" id="userScoreSlider" class="slider" min="0" max="10" step="0.1" value="0">
+                                    <div class="slider-labels">
+                                        <span>0</span>
+                                        <span>5</span>
+                                        <span>10</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Minimum User Votes Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Minimum User Votes</h4>
+                                <div class="slider-container">
+                                    <input type="range" id="minVotesSlider" class="slider" min="0" max="500" step="50" value="0">
+                                    <div class="slider-labels">
+                                        <span>0</span>
+                                        <span>100</span>
+                                        <span>200</span>
+                                        <span>300</span>
+                                        <span>400</span>
+                                        <span>500</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Runtime Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Runtime</h4>
+                                <div class="slider-container">
+                                    <input type="range" id="runtimeSlider" class="slider" min="0" max="360" step="15" value="0">
+                                    <div class="slider-labels">
+                                        <span>0</span>
+                                        <span>120</span>
+                                        <span>240</span>
+                                        <span>360</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Keywords Section -->
+                            <div class="filter-group">
+                                <h4 class="filter-group-title">Keywords</h4>
+                                <input type="text" class="keyword-input" placeholder="Filter by keywords..." id="keywordInput">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="search-section">
+                        <button class="search-btn" id="searchBtn" disabled>Search</button>
+                    </div>
+                </aside>
+
+                <!-- Movies Grid -->
+                <section class="movies-section">
+                    <div class="movies-grid" id="moviesGrid">
+                        <!-- Movies will be loaded here -->
+                    </div>
+                    <div class="loading" id="loading">Loading movies...</div>
+                </section>
+            </div>
+        </div>
+        
+        <!-- Load More Button -->
+        <div class="load-more-container" id="loadMoreContainer">
+            <button class="load-more-btn" id="loadMoreBtn">Load More</button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <div class="footer-logo-pill">
+                            <img src="assets/tmdb-footer-logo.svg" alt="tmdb-footer-logo">
+                        </div>
+                    </div>
+                    <p class="footer-description">
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h4>The Basics</h4>
+                    <ul>
+                        <li><a href="#">About TMDB</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Support Forums</a></li>
+                        <li><a href="#">API</a></li>
+                        <li><a href="#">System Status</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Get Involved</h4>
+                    <ul>
+                        <li><a href="#">Contribution Bible</a></li>
+                        <li><a href="#">Add New Movie</a></li>
+                        <li><a href="#">Add New TV Show</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="#">Guidelines</a></li>
+                        <li><a href="#">Discussions</a></li>
+                        <li><a href="#">Leaderboard</a></li>
+                        <li><a href="#">Twitter</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Terms of Use</a></li>
+                        <li><a href="#">API Terms of Use</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+    <script type="module" src="scripts/main.js"></script>
+</html>
